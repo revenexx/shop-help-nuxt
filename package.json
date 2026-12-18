@@ -1,0 +1,130 @@
+{
+  "name": "@revenexx/shop-help-nuxt",
+  "version": "0.0.0",
+  "description": "In-page help for B2B shops built with Nuxt: a help panel with search, guided tours across pages, a start checklist and a welcome dialog. Brings no backend of its own, the host passes an adapter.",
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "nuxt4",
+    "help",
+    "help-center",
+    "guided-tour",
+    "product-tour",
+    "onboarding",
+    "checklist",
+    "driver.js",
+    "accessibility",
+    "ecommerce",
+    "b2b",
+    "ssr",
+    "revenexx"
+  ],
+  "homepage": "https://github.com/revenexx/shop-help-nuxt#readme",
+  "bugs": {
+    "url": "https://github.com/revenexx/shop-help-nuxt/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/revenexx/shop-help-nuxt.git"
+  },
+  "license": "MIT",
+  "author": "revenexx",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
+    },
+    "./check": {
+      "types": "./dist/check.d.mts",
+      "import": "./dist/check.mjs"
+    },
+    "./styles.css": "./dist/runtime/styles.css",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/module.mjs",
+  "types": "./dist/types.d.mts",
+  "typesVersions": {
+    "*": {
+      "check": [
+        "./dist/check.d.mts"
+      ]
+    }
+  },
+  "bin": {
+    "shop-help-check": "./bin/shop-help-check.mjs"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "CHANGELOG.md",
+    "THIRD-PARTY.md"
+  ],
+  "scripts": {
+    "build": "nuxt-module-build prepare && nuxt-module-build build",
+    "dev": "nuxi dev playground",
+    "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare && nuxi prepare playground",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest --project unit",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "test:types": "nuxt-module-build prepare && vue-tsc --noEmit",
+    "prepack": "nuxt-module-build prepare && nuxt-module-build build",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "pnpm build && changeset publish"
+  },
+  "dependencies": {
+    "@nuxt/kit": "^4.0.0",
+    "defu": "^6.1.4",
+    "driver.js": "^1.14.0"
+  },
+  "peerDependencies": {
+    "nuxt": "^4.0.0",
+    "playwright-core": ">=1.50.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright-core": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.0.3",
+    "@nuxt/eslint-config": "^1.9.0",
+    "@nuxt/module-builder": "^1.0.2",
+    "@nuxt/schema": "^4.2.0",
+    "@nuxt/test-utils": "^4.4.0",
+    "@types/node": "^22.19.0",
+    "@vitejs/plugin-vue": "^6.0.9",
+    "@vue/test-utils": "^2.4.6",
+    "eslint": "^10.15.0",
+    "happy-dom": "^21.0.4",
+    "nuxt": "^4.2.0",
+    "playwright-core": "1.57.0",
+    "typescript": "^5.9.3",
+    "unbuild": "^3.6.1",
+    "vitest": "^5.1.0",
+    "vue": "^3.5.22",
+    "vue-tsc": "^3.1.0"
+  },
+  "packageManager": "pnpm@10.23.0",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "@parcel/watcher",
+      "unrs-resolver"
+    ]
+  }
+}

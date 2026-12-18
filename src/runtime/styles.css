@@ -1,0 +1,140 @@
+@import "driver.js/dist/driver.css";
+
+/* Zero specificity: a value the theme sets on :root wins wherever it stands. */
+:where(:root) {
+  --shop-help-bg: #fff;
+  --shop-help-fg: #1a1f26;
+  --shop-help-muted: #5a6472;
+  --shop-help-border: #d9dee5;
+  --shop-help-hover: #f2f5f8;
+  --shop-help-accent: #0f2a44;
+  --shop-help-accent-fg: #fff;
+  --shop-help-success: #19713a;
+  --shop-help-radius: 10px;
+  --shop-help-shadow: 0 12px 40px rgb(15 23 42 / 0.22);
+  --shop-help-focus: 3px solid #2f7de1;
+  --shop-help-font: inherit;
+  --shop-help-z-index: 900;
+  --shop-help-tour-z-index: 10000;
+  --shop-help-offset-x: 1.25rem;
+  --shop-help-offset-y: 1.25rem;
+  --shop-help-button-size: 3.25rem;
+  --shop-help-panel-width: 23.5rem;
+  --shop-help-overlay: #0b1420;
+  --shop-help-overlay-opacity: 0.6;
+}
+
+.shop-help,
+.shop-help-checklist,
+.shop-help-welcome__dialog { color: var(--shop-help-fg); font-family: var(--shop-help-font); line-height: 1.45; }
+:is(.shop-help, .shop-help-checklist, .shop-help-welcome) *,
+.shop-help-welcome__dialog { box-sizing: border-box; }
+:is(.shop-help, .shop-help-checklist, .shop-help-welcome) :is(h2, h3, p, ul) { margin: 0; padding: 0; }
+:is(.shop-help, .shop-help-checklist, .shop-help-welcome) ul { list-style: none; }
+:is(.shop-help, .shop-help-checklist, .shop-help-welcome) :is(button, input, textarea) { font: inherit; color: inherit; }
+:is(.shop-help, .shop-help-checklist, .shop-help-welcome, .shop-help-step) :is(button, a, input, textarea):focus-visible { outline: var(--shop-help-focus); outline-offset: 2px; }
+
+/* Button and panel */
+.shop-help { position: fixed; right: var(--shop-help-offset-x); bottom: var(--shop-help-offset-y); z-index: var(--shop-help-z-index); display: flex; flex-direction: column; align-items: flex-end; gap: 0.75rem; pointer-events: none; }
+.shop-help > * { pointer-events: auto; }
+.shop-help__toggle { width: var(--shop-help-button-size); height: var(--shop-help-button-size); border: 0; border-radius: 50%; background: var(--shop-help-accent); box-shadow: var(--shop-help-shadow); cursor: pointer; display: grid; place-items: center; }
+.shop-help button.shop-help__toggle { color: var(--shop-help-accent-fg); font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.shop-help__panel { display: flex; flex-direction: column; width: min(var(--shop-help-panel-width), calc(100vw - 2 * var(--shop-help-offset-x))); max-height: min(40rem, calc(100dvh - var(--shop-help-button-size) - 2 * var(--shop-help-offset-y) - 0.75rem)); background: var(--shop-help-bg); border: 1px solid var(--shop-help-border); border-radius: var(--shop-help-radius); box-shadow: var(--shop-help-shadow); overflow: hidden; }
+.shop-help__head { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 0.75rem 0.75rem 1rem; border-bottom: 1px solid var(--shop-help-border); }
+.shop-help__title { flex: 1; min-width: 0; font-size: 1.0625rem; font-weight: 700; overflow-wrap: anywhere; }
+.shop-help__title:focus { outline: none; }
+.shop-help__icon { flex: none; width: 2.5rem; height: 2.5rem; padding: 0.5rem; border: 0; border-radius: var(--shop-help-radius); background: transparent; cursor: pointer; }
+.shop-help__icon:hover { background: var(--shop-help-hover); }
+.shop-help__icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.shop-help__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; }
+.shop-help__input { width: 100%; padding: 0.625rem 0.75rem; font-size: 1rem; background: var(--shop-help-bg); border: 1px solid var(--shop-help-muted); border-radius: calc(var(--shop-help-radius) / 1.5); }
+.shop-help__status { color: var(--shop-help-muted); font-size: 0.875rem; }
+.shop-help__status:not(:empty) { margin-top: 0.5rem; }
+.shop-help .shop-help__subtitle { margin: 1rem 0 0.25rem; font-size: 0.8125rem; font-weight: 700; color: var(--shop-help-muted); }
+.shop-help__row { display: block; width: 100%; padding: 0.625rem 0.5rem; text-align: start; background: transparent; border: 0; border-bottom: 1px solid var(--shop-help-border); cursor: pointer; overflow-wrap: anywhere; }
+li:last-child > .shop-help__row { border-bottom-color: transparent; }
+.shop-help__row:hover { background: var(--shop-help-hover); }
+.shop-help__row > span { display: block; }
+.shop-help__row-title { font-weight: 600; }
+.shop-help__row-text { font-size: 0.875rem; color: var(--shop-help-muted); }
+.shop-help__row > .shop-help__row-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin-top: 0.25rem; font-size: 0.8125rem; color: var(--shop-help-accent); }
+.shop-help__badge { color: var(--shop-help-muted); }
+.shop-help__badge[data-state="completed"] { color: var(--shop-help-success); }
+.shop-help__foot { display: grid; gap: 0.75rem; padding: 0.875rem 1rem; border-top: 1px solid var(--shop-help-border); background: var(--shop-help-hover); }
+.shop-help__contact { display: flex; gap: 0.75rem; align-items: center; font-size: 0.875rem; }
+.shop-help__contact img { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; object-fit: cover; }
+.shop-help__contact > div { min-width: 0; overflow-wrap: anywhere; }
+.shop-help__contact-label { font-size: 0.8125rem; color: var(--shop-help-muted); }
+.shop-help__contact-name { font-weight: 600; }
+.shop-help__contact-links { display: flex; flex-wrap: wrap; gap: 0.125rem 0.875rem; }
+.shop-help__contact a { color: var(--shop-help-accent); text-decoration: underline; padding-block: 0.125rem; }
+.shop-help__form { display: grid; gap: 0.875rem; }
+.shop-help__form label { display: grid; gap: 0.25rem; font-size: 0.875rem; font-weight: 600; }
+.shop-help__form textarea { resize: vertical; }
+:is(.shop-help, .shop-help-checklist, .shop-help-welcome) button.shop-help__button { padding: 0.5rem 1rem; min-height: 2.5rem; border: 1px solid var(--shop-help-accent); border-radius: calc(var(--shop-help-radius) / 1.5); background: var(--shop-help-accent); color: var(--shop-help-accent-fg); font-weight: 600; cursor: pointer; }
+:is(.shop-help, .shop-help-checklist, .shop-help-welcome) button.shop-help__button--quiet { background: transparent; color: var(--shop-help-accent); }
+.shop-help__button:disabled { opacity: 0.6; cursor: default; }
+.shop-help__notice:empty { display: none; }
+.shop-help .shop-help__notice { max-width: min(20rem, calc(100vw - 2 * var(--shop-help-offset-x))); padding: 0.625rem 0.875rem; background: var(--shop-help-bg); border: 1px solid var(--shop-help-border); border-radius: var(--shop-help-radius); box-shadow: var(--shop-help-shadow); font-size: 0.875rem; }
+
+.shop-help-text p { white-space: pre-line; overflow-wrap: anywhere; }
+.shop-help .shop-help-text > * + * { margin-top: 0.75rem; }
+.shop-help .shop-help-text ul { list-style: disc; padding-inline-start: 1.25rem; }
+.shop-help .shop-help-text + .shop-help__button { margin-top: 1rem; }
+
+/* Checklist */
+.shop-help-checklist { container-type: inline-size; padding: 1.25rem; background: var(--shop-help-bg); border: 1px solid var(--shop-help-border); border-radius: var(--shop-help-radius); }
+.shop-help-checklist__head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.shop-help-checklist__title { font-size: 1.125rem; font-weight: 700; }
+.shop-help-checklist button.shop-help-checklist__hide { padding: 0.25rem; background: none; border: 0; color: var(--shop-help-muted); font-size: 0.875rem; text-decoration: underline; cursor: pointer; }
+.shop-help-checklist__count { color: var(--shop-help-muted); font-size: 0.875rem; }
+.shop-help-checklist__bar { height: 0.5rem; margin: 0.5rem 0 0.75rem; border-radius: 1rem; background: var(--shop-help-border); overflow: hidden; }
+.shop-help-checklist__bar > span { display: block; height: 100%; background: var(--shop-help-accent); transition: width 0.3s; }
+.shop-help-checklist__item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; min-height: 3.25rem; padding: 0.375rem 0; border-top: 1px solid var(--shop-help-border); }
+.shop-help-checklist__text { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.shop-help-checklist__text small { margin-inline-start: 0.375rem; color: var(--shop-help-muted); white-space: nowrap; }
+.shop-help-checklist__item[data-done="true"] .shop-help-checklist__text { color: var(--shop-help-muted); text-decoration: line-through; }
+.shop-help-checklist__mark { flex: none; display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border: 2px solid var(--shop-help-muted); border-radius: 50%; }
+.shop-help-checklist__item[data-done="true"] .shop-help-checklist__mark { border-color: var(--shop-help-success); background: var(--shop-help-success); }
+.shop-help-checklist__item[data-done="true"] .shop-help-checklist__mark::after { content: ""; width: 0.3rem; height: 0.6rem; margin-top: -0.15rem; border: solid var(--shop-help-bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+/* Welcome dialog */
+.shop-help-welcome { position: fixed; inset: 0; z-index: var(--shop-help-tour-z-index); display: grid; place-items: center; padding: 1rem; background: color-mix(in srgb, var(--shop-help-overlay) calc(var(--shop-help-overlay-opacity) * 100%), transparent); }
+.shop-help-welcome__dialog { position: relative; width: min(34rem, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1.75rem 1.5rem 1.5rem; background: var(--shop-help-bg); border-radius: var(--shop-help-radius); box-shadow: var(--shop-help-shadow); }
+.shop-help-welcome__dialog:focus { outline: none; }
+.shop-help-welcome__close { position: absolute; top: 0.75rem; right: 0.75rem; }
+.shop-help-welcome .shop-help-welcome__title { margin: 0 2.5rem 0.75rem 0; font-size: 1.375rem; font-weight: 700; }
+.shop-help-welcome__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; }
+
+/* Tour: the card and the overlay of driver.js */
+.shop-help-touring .driver-overlay { z-index: var(--shop-help-tour-z-index) !important; }
+.shop-help-touring .driver-overlay path { fill: var(--shop-help-overlay) !important; opacity: var(--shop-help-overlay-opacity) !important; }
+.driver-popover.shop-help-step { z-index: calc(var(--shop-help-tour-z-index) + 1); width: 21rem; min-width: 0; max-width: calc(100vw - 1.5rem); padding: 1rem; background: var(--shop-help-bg); color: var(--shop-help-fg); border-radius: var(--shop-help-radius); box-shadow: var(--shop-help-shadow); font-family: var(--shop-help-font); line-height: 1.45; }
+.shop-help-step .driver-popover-progress-text { display: block; margin-bottom: 0.25rem; color: var(--shop-help-muted); font-size: 0.8125rem; }
+.shop-help-step .driver-popover-title { font-size: 1.0625rem; font-weight: 700; font-family: inherit; overflow-wrap: anywhere; }
+.shop-help-step .driver-popover-description { max-height: 45dvh; overflow-y: auto; font-size: 0.9375rem; font-family: inherit; overflow-wrap: anywhere; }
+.shop-help-step .driver-popover-description p { margin: 0; white-space: pre-line; }
+.shop-help-step .driver-popover-description ul { margin: 0; padding-inline-start: 1.25rem; list-style: disc; }
+.shop-help-step .driver-popover-description > * + * { margin-top: 0.5rem; }
+.shop-help-step .driver-popover-footer { flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.shop-help-step .driver-popover-navigation-btns { flex-grow: 1; gap: 0.5rem; }
+.shop-help-step .driver-popover-navigation-btns button + button { margin-inline-start: 0; }
+.shop-help-step .driver-popover-footer-btn { min-height: 2.5rem; padding: 0.5rem 0.875rem; font-size: 0.9375rem; font-weight: 600; text-shadow: none; text-align: center; border-color: var(--shop-help-accent); border-radius: calc(var(--shop-help-radius) / 1.5); background: transparent; color: var(--shop-help-accent); }
+.shop-help-step .driver-popover-footer-btn:is(:hover, :focus-visible) { background: var(--shop-help-hover); }
+.shop-help-step .driver-popover-next-btn,
+.shop-help-step .driver-popover-next-btn:is(:hover, :focus-visible) { background: var(--shop-help-accent); color: var(--shop-help-accent-fg); }
+.shop-help-step__skip { min-height: 2.5rem; padding: 0.25rem 0; background: none; border: 0; color: var(--shop-help-muted); font: inherit; font-size: 0.875rem; text-decoration: underline; cursor: pointer; }
+.shop-help-step .driver-popover-arrow-side-left { border-left-color: var(--shop-help-bg); }
+.shop-help-step .driver-popover-arrow-side-right { border-right-color: var(--shop-help-bg); }
+.shop-help-step .driver-popover-arrow-side-top { border-top-color: var(--shop-help-bg); }
+.shop-help-step .driver-popover-arrow-side-bottom { border-bottom-color: var(--shop-help-bg); }
+
+@media (max-width: 30rem) {
+  :where(:root) { --shop-help-offset-x: 0.75rem; --shop-help-offset-y: 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-help-checklist__bar > span { transition: none; }
+}
+@media print {
+  .shop-help { display: none; }
+}

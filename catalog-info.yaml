@@ -1,0 +1,12 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: "shop-help-nuxt"
+  description: "Nuxt module for in-page help: help panel with search, guided tours across pages, start checklist and welcome dialog."
+  annotations:
+    github.com/project-slug: revenexx/shop-help-nuxt
+spec:
+  type: library
+  owner: group:default/frontend-engineering
+  system: revenue-cloud
+  lifecycle: experimental
