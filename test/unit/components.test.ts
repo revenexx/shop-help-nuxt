@@ -200,6 +200,20 @@ describe('ShopHelpChecklist', () => {
     expect(world.adapter.load).toHaveBeenCalledOnce()
   })
 
+  it('offers to tick off exactly the open manual items, beside what shows them', () => {
+    const item = (id: string, changes: object) => ({ id, title: id, done: false, tour: null, path: null, duration_seconds: null, manual: false, ...changes })
+    const my = makeMy()
+    const items = [
+      item('bare', {}), item('manual', { manual: true }), item('tour', { manual: true, tour: 'quick' }),
+      item('path', { manual: true, path: '/account' }), item('auto', { tour: 'quick' }), item('done', { manual: true, done: true, path: '/account' }),
+    ]
+    const wrapper = show(ShopHelpChecklist, setup({ my: { ...my, checklist: { ...my.checklist!, items } } }))
+    const buttons = Object.fromEntries(items.map(({ id }) => [id, wrapper.get(`[data-item="${id}"]`).findAll('button').map(button => button.text())]))
+    expect(buttons).toEqual({
+      bare: [], manual: ['Mark as done'], tour: ['Show me', 'Mark as done'], path: ['Open', 'Mark as done'], auto: ['Show me'], done: [],
+    })
+  })
+
   it('is gone once completed or hidden, and stays hidden', async () => {
     const my = makeMy()
     expect(show(ShopHelpChecklist, setup({ my: { ...my, checklist: { ...my.checklist!, completed: true } } })).html()).toBe('<!--v-if-->')

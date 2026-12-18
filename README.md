@@ -142,9 +142,9 @@ A request is offered when `request_form` is set **and** there is a `request` slo
 | | |
 | --- | --- |
 | Props | `hideable` (`true`): offer to hide the list on this device |
-| Slots | `item` with `{ item, show }` |
+| Slots | `item` with `{ item, show, tick }` |
 
-"Show me" starts the item's tour, else goes to its page. An item with neither gets a button to tick it off. The list is gone once completed.
+"Show me" starts the item's tour, else goes to its page. An open item with `manual: true` also gets a button to tick it off. The list is gone once completed.
 
 ### `<ShopHelpWelcome>`
 

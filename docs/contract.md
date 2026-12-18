@@ -16,7 +16,7 @@ language, every other language reads English.
   "welcome": { "enabled": true, "seen": false },
   "checklist": {                             // or null
     "key": "start", "title": "Getting started", "done": 2, "total": 5, "completed": false,
-    "items": [{ "id": "1", "title": "Order quickly", "done": false, "tour": "quick-order", "path": "/quick-order", "duration_seconds": 45 }]
+    "items": [{ "id": "1", "title": "Order quickly", "done": false, "tour": "quick-order", "path": "/quick-order", "duration_seconds": 45, "manual": false }]
   },
   "articles": [{ "key": "returns", "title": "Return goods", "pages": ["orders"] }],
   "tours": [{
@@ -28,6 +28,9 @@ language, every other language reads English.
   "request_form": "contact"                  // or null: no request
 }
 ```
+
+`manual: true` marks an item the person ticks off themselves. All others are ticked off by what the
+person does. `start_path` may be null.
 
 ## `search`, `article`, `tour`
 

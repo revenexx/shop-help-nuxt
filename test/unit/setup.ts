@@ -16,10 +16,10 @@ export const makeMy = (changes: Partial<HelpMy> = {}): HelpMy => ({
   checklist: {
     key: 'start', title: 'Getting started', done: 1, total: 4, completed: false,
     items: [
-      { id: 'i1', title: 'First order', done: true, tour: null, path: '/cart', duration_seconds: null },
-      { id: 'i2', title: 'Quick order', done: false, tour: 'quick', path: '/quick', duration_seconds: 45 },
-      { id: 'i3', title: 'Look around', done: false, tour: null, path: '/account', duration_seconds: null },
-      { id: 'i4', title: 'Tell them', done: false, tour: null, path: null, duration_seconds: null },
+      { id: 'i1', title: 'First order', done: true, tour: null, path: '/cart', duration_seconds: null, manual: false },
+      { id: 'i2', title: 'Quick order', done: false, tour: 'quick', path: '/quick', duration_seconds: 45, manual: false },
+      { id: 'i3', title: 'Look around', done: false, tour: null, path: '/account', duration_seconds: null, manual: false },
+      { id: 'i4', title: 'Tell them', done: false, tour: null, path: null, duration_seconds: null, manual: true },
     ],
   },
   articles: [{ key: 'returns', title: 'Returns', pages: ['orders'] }, { key: 'cart-help', title: 'About the cart', pages: ['cart'] }],

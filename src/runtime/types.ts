@@ -19,6 +19,8 @@ export interface HelpChecklistItem {
   /** The page where it is done. */
   path: string | null
   duration_seconds: number | null
+  /** The person ticks it off; every other item is ticked off by what they do. */
+  manual: boolean
 }
 
 export interface HelpChecklist {

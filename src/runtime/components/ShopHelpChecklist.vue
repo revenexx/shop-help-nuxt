@@ -20,7 +20,7 @@ function show(item: HelpChecklistItem) {
   else if (item.path) help.navigate(item.path)
 }
 
-/** Nothing to show and nowhere to go: the person ticks it off. */
+/** Only offered for `manual` items: the app refuses it for the others. */
 async function tick(item: HelpChecklistItem) {
   if (saving.value) return
   saving.value = item.id
@@ -75,6 +75,7 @@ async function tick(item: HelpChecklistItem) {
           name="item"
           :item="item"
           :show="() => show(item)"
+          :tick="() => tick(item)"
         >
           <span
             class="shop-help-checklist__mark"
@@ -96,8 +97,9 @@ async function tick(item: HelpChecklistItem) {
               {{ item.tour ? labels.showMe : labels.goThere }}
             </button>
             <button
-              v-else
+              v-if="item.manual"
               type="button"
+              data-shop-help-action="tick"
               class="shop-help__button shop-help__button--quiet"
               :aria-label="`${labels.markDone}: ${item.title}`"
               :disabled="saving === item.id"

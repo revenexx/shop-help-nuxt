@@ -95,9 +95,9 @@ export function createDemoAdapter(host: { lang: () => string, page: () => string
       await pause()
       const signedIn = demo.signedIn
       const items = [
-        { id: 'order', title: t({ de: 'Schnell bestellen', en: 'Order quickly' }, lang), done: done('tour', 'quick-order'), tour: 'quick-order', path: '/quick-order', duration_seconds: 45 },
-        { id: 'account', title: t({ de: 'Warenkorb ansehen', en: 'Look at the cart' }, lang), done: true, tour: null, path: '/cart', duration_seconds: null },
-        { id: 'colleagues', title: t({ de: 'Kollegen Bescheid geben', en: 'Tell your colleagues' }, lang), done: done('item', 'colleagues'), tour: null, path: null, duration_seconds: null },
+        { id: 'order', title: t({ de: 'Schnell bestellen', en: 'Order quickly' }, lang), done: done('tour', 'quick-order'), tour: 'quick-order', path: '/quick-order', duration_seconds: 45, manual: false },
+        { id: 'account', title: t({ de: 'Warenkorb ansehen', en: 'Look at the cart' }, lang), done: true, tour: null, path: '/cart', duration_seconds: null, manual: false },
+        { id: 'colleagues', title: t({ de: 'Kollegen Bescheid geben', en: 'Tell your colleagues' }, lang), done: done('item', 'colleagues'), tour: null, path: '/other', duration_seconds: null, manual: true },
       ]
       const count = items.filter(item => item.done).length
       return {
