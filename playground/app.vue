@@ -30,6 +30,7 @@ function reset() {
         <NuxtLink to="/">Home</NuxtLink>
         <NuxtLink to="/quick-order">Quick order</NuxtLink>
         <NuxtLink to="/cart">Cart</NuxtLink>
+        <NuxtLink to="/list">List</NuxtLink>
         <NuxtLink to="/other">Other</NuxtLink>
       </nav>
       <!-- The first of two: the folded one for small screens must not be chosen. -->

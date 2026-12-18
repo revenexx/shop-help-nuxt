@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { RUN_KEY } from '../../src/runtime/runner'
 import { createStore } from '../../src/runtime/store'
-import { key, makeMy, makeStep, makeTour, setup, type MockAdapter } from './setup'
+import { click, key, makeMy, makeStep, makeTour, setup, type MockAdapter } from './setup'
 
 const PAGES = { '/quick': ['a', 'b'], '/cart': ['c'] }
 const states = (adapter: MockAdapter) => adapter.progress.mock.calls.map(([entry]) => `${entry.state}:${entry.step}`)
@@ -150,6 +150,134 @@ describe('the keyboard', () => {
     await new Promise(resolve => setTimeout(resolve, 50))
     expect(help.running.value!.step).toBe(1)
     input.remove()
+  })
+})
+
+describe('a step the person does themselves', () => {
+  const steps = [{ ...makeStep(1, 'rows', '/list'), advance: 'click' as const }, makeStep(2, 'detail'), makeStep(3, 'more')]
+  const clickTour = (world: Parameters<typeof setup>[0] = {}) => make({
+    ...world, world: { path: '/list', pages: { '/list': ['rows'], '/detail/7': ['detail', 'more'] }, ...world.world },
+    adapter: { tour: async () => makeTour(steps, { start_path: '/list' }), ...world.adapter },
+  })
+  const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+  it('has no next, waits past every limit for the next element and goes on', async () => {
+    const { help, stage, world, adapter } = clickTour()
+    await help.startTour('quick')
+    await at(help, 1)
+    expect(stage.card!.click).toBe(true)
+    key('ArrowRight')
+    click('elsewhere')
+    click('rows', { metaKey: true })
+    await pause(30)
+    expect(help.running.value).toMatchObject({ step: 1, waiting: false })
+    click('rows')
+    await pause(500) // anchorTimeout is 150
+    expect(help.running.value).toMatchObject({ step: 1, waiting: true })
+    expect(stage.line).toMatchObject({ text: 'The tour is running. It goes on as soon as the next step is there.', progress: 'Step 1 of 3' })
+    help.runner.departing()
+    world.path = '/detail/7'
+    help.runner.leaving()
+    await pause(100)
+    expect(help.running.value!.step).toBe(1)
+    help.runner.arrived()
+    await at(help, 2)
+    expect(stage.line).toBeNull()
+    expect(adapter.onMissingAnchor).not.toHaveBeenCalled()
+  })
+
+  it('goes back to the list, and from a later step to the page the click led to', async () => {
+    const { help, stage, world } = clickTour()
+    await help.startTour('quick')
+    await at(help, 1)
+    click('rows')
+    world.path = '/detail/7'
+    await at(help, 2)
+    stage.card!.next()
+    await at(help, 3)
+    stage.card!.previous()
+    await at(help, 2)
+    expect(world.path).toBe('/detail/7')
+    stage.card!.next()
+    await at(help, 3)
+    world.path = '/detail/7/elsewhere'
+    world.pages['/detail/7/elsewhere'] = ['more']
+    stage.card!.previous()
+    await at(help, 2)
+    expect(world.path).toBe('/detail/7')
+    stage.card!.previous()
+    await at(help, 1)
+    expect(world.path).toBe('/list')
+  })
+
+  it('shows the step again when the person goes back while it waits, and ends with Escape', async () => {
+    const { help, stage, adapter } = clickTour()
+    await help.startTour('quick')
+    await at(help, 1)
+    click('rows')
+    await vi.waitFor(() => expect(stage.line).not.toBeNull())
+    stage.line!.back!.act()
+    await at(help, 1)
+    click('rows')
+    await vi.waitFor(() => expect(stage.line).not.toBeNull())
+    key('Escape')
+    await ended(help)
+    expect(states(adapter)).toEqual(['started:1', 'abandoned:1'])
+  })
+
+  it('goes on after a full page load, however slow', async () => {
+    const first = clickTour()
+    await first.help.startTour('quick')
+    await at(first.help, 1)
+    click('rows')
+    expect(createStore(() => first.world.session).get(RUN_KEY)).toMatchObject({ phase: 'clicked', index: 0 })
+    const second = setup({ world: { path: '/detail/7', pages: {}, session: first.world.session }, adapter: { tour: async () => makeTour(steps) } })
+    void second.help.start()
+    await pause(500)
+    expect(second.help.running.value).toMatchObject({ step: 1, waiting: true })
+    second.world.pages['/detail/7'] = ['detail']
+    await at(second.help, 2)
+    expect(states(second.adapter)).toEqual([])
+    second.help.stopTour()
+  })
+
+  it('completes with the click on the last step', async () => {
+    const { help, adapter, world } = clickTour({ adapter: { tour: async () => makeTour([steps[0]!]) } })
+    await help.startTour('quick')
+    await at(help, 1)
+    click('rows')
+    await ended(help)
+    await vi.waitFor(() => expect(createStore(() => world.session).get(RUN_KEY)).toBeNull())
+    expect(states(adapter)).toEqual(['started:1', 'completed:1'])
+  })
+})
+
+describe('a press before the step is there', () => {
+  it('counts once', async () => {
+    const pages: Record<string, string[]> = { '/quick': ['a'], '/cart': ['c'] }
+    const { help, stage } = make({ world: { pages }, options: { anchorTimeout: 2000 } })
+    await help.startTour('quick')
+    await at(help, 1)
+    const { next } = stage.card!
+    next()
+    next()
+    next()
+    setTimeout(() => pages['/quick']!.push('b'), 100)
+    await at(help, 3) // over step 2, and not further
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(help.running.value!.step).toBe(3)
+  })
+
+  it('gives a new page the whole time, not the moment of a settled one', async () => {
+    const pages: Record<string, string[]> = { '/quick': ['a'], '/cart': ['c'] }
+    const { help, stage, adapter } = make({ world: { pages }, options: { anchorTimeout: 4000 } })
+    await help.startTour('quick')
+    await at(help, 1)
+    help.runner.arrived()
+    stage.card!.next()
+    setTimeout(() => pages['/quick']!.push('b'), 2000)
+    await vi.waitFor(() => expect(help.running.value).toMatchObject({ step: 2, waiting: false }), 3500)
+    expect(adapter.onMissingAnchor).not.toHaveBeenCalled()
   })
 })
 

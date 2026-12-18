@@ -199,6 +199,105 @@ describe('the person acts during a tour', () => {
   })
 })
 
+describe.each([['client navigation', false], ['a full page load', true]])('a step the person does themselves, with %s', (_name, fullLoads) => {
+  const start = (demo = {}) => open('/list?tour=rows', { slow: true, fullLoads, ...demo })
+
+  it('follows the click on a row to a slow page and finishes there', async () => {
+    const page = await start()
+    await step(page, 'Step 1 of 3')
+    expect(await card(page).locator('[data-shop-help="next"]:visible').count()).toBe(0)
+    await card(page).getByText('use the marked place').waitFor()
+    await page.getByRole('link', { name: 'Customer 2' }).click()
+    await page.locator('[data-shop-help-wait]').getByText('The tour is running').waitFor()
+    if (process.env.SHOP_HELP_SHOTS) await page.screenshot({ path: join(process.env.SHOP_HELP_SHOTS, 'wait.png') })
+    await step(page, 'Step 2 of 3')
+    expect(new URL(page.url()).pathname).toBe('/detail/2')
+    expect(await page.locator('[data-shop-help-wait]').count()).toBe(0)
+    await card(page).getByRole('button', { name: 'Next' }).click()
+    await step(page, 'Step 3 of 3')
+    await page.keyboard.press('ArrowLeft')
+    await step(page, 'Step 2 of 3')
+    expect(page.url()).toBe(url('/detail/2?tab=notes'))
+    await page.keyboard.press('ArrowRight')
+    await step(page, 'Step 3 of 3')
+    await card(page).getByRole('button', { name: 'Done' }).click()
+    await expect.poll(() => tourStates(page)).toEqual(['rows:started:1', 'rows:completed:3'])
+    expect(await missing(page)).toEqual([])
+  })
+
+  it('works with the keyboard alone, back and Escape included', async () => {
+    const page = await start({ slow: false })
+    await step(page, 'Step 1 of 3')
+    const row = page.getByRole('link', { name: 'Customer 1' })
+    await expect.poll(async () => {
+      await page.keyboard.press('Tab')
+      return row.evaluate(element => element === document.activeElement)
+    }).toBe(true)
+    await page.keyboard.press('Enter')
+    await step(page, 'Step 2 of 3')
+    await page.keyboard.press('ArrowLeft')
+    await step(page, 'Step 1 of 3')
+    expect(new URL(page.url()).pathname).toBe('/list')
+    await page.keyboard.press('Escape')
+    await card(page).waitFor({ state: 'detached' })
+    await expect.poll(() => tourStates(page)).toEqual(['rows:started:1', 'rows:abandoned:2'])
+  })
+
+  it('completes with the click on the last step', async () => {
+    const page = await open('/list?tour=last-click', { fullLoads })
+    await step(page, 'Step 1 of 1')
+    await page.getByRole('link', { name: 'Customer 3' }).click()
+    await page.waitForURL('**/detail/3?tab=notes')
+    await expect.poll(async () => (await tourStates(page)).at(-1)).toBe('last-click:completed:1')
+    await page.waitForTimeout(500)
+    expect(await card(page).count()).toBe(0)
+  })
+
+  it('can be stopped while it waits', async () => {
+    const page = await start()
+    await step(page, 'Step 1 of 3')
+    await page.getByRole('link', { name: 'Customer 2' }).click()
+    await page.locator('[data-shop-help-wait]').getByRole('button', { name: 'End tour' }).click()
+    await expect.poll(() => tourStates(page)).toEqual(['rows:started:1', 'rows:abandoned:1'])
+    await page.waitForTimeout(3500)
+    expect(await card(page).count()).toBe(0)
+  })
+})
+
+describe('the page and the tour', () => {
+  it('starts only once the page has hydrated', async () => {
+    const page = await open('/hydrating?tour=far-down&keep=1')
+    await page.waitForTimeout(500)
+    expect(new URL(page.url()).search).toBe('?tour=far-down&keep=1')
+    expect(await card(page).count()).toBe(0)
+    await step(page, 'Step 1 of 2')
+  })
+
+  it('keeps the element in the window when the router scrolls to the top', async () => {
+    const page = await open('/?tour=far-down')
+    await step(page, 'Step 1 of 2')
+    await card(page).getByRole('button', { name: 'Next' }).click()
+    await step(page, 'Step 2 of 2')
+    // What a router does after a late page or a transition, in the middle of the tour's own scroll.
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.waitForTimeout(1500)
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(100)
+    await clear(page, 'cart.checkout')
+  })
+
+  it('lets the person scroll away', async () => {
+    const page = await open('/cart?tour=far-down')
+    await step(page, 'Step 1 of 2')
+    await page.keyboard.press('ArrowRight')
+    await step(page, 'Step 2 of 2')
+    await page.waitForTimeout(800)
+    await page.mouse.move(600, 100)
+    await page.mouse.wheel(0, -3000)
+    await page.waitForTimeout(800)
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+  })
+})
+
 describe('the welcome dialog', () => {
   it('holds back a tour from a link, then lets it run', async () => {
     const page = await open('/?tour=find-products', { signedIn: true })

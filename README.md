@@ -13,7 +13,7 @@ A "?" button with a help panel, guided tours that cross pages, a start checklist
 ---
 
 - **Help for the page on screen.** Articles and tours of the current page come first, then the search, all tours, all articles and the contact.
-- **Tours across pages.** A step names an element and, when needed, a page. The tour goes there, waits for the element and highlights it. A missing element is skipped and reported. A full page load in the middle does not end the tour.
+- **Tours across pages.** A step names an element and, when needed, a page. The tour goes there, waits for the element and highlights it. A step can also ask the person to use the element themselves. A missing element is skipped and reported. A full page load in the middle does not end the tour.
 - **Links that start a tour.** `?tour=<key>` works on every page, leaves the address once read and survives a sign-in.
 - **No backend, no address.** The host passes an adapter. Credentials stay on its server.
 - **Accessible.** Keyboard, focus, names for screen readers, reduced motion, usable from 360 px.

@@ -1,7 +1,7 @@
 import { ref, shallowRef } from 'vue'
 import { vi, type Mock } from 'vitest'
 import { createShopHelp, SHOP_HELP, type ShopHelpEnv } from '../../src/runtime/help'
-import type { Stage, StageCard } from '../../src/runtime/stage'
+import type { Stage, StageCard, StageWait } from '../../src/runtime/stage'
 import { createStore } from '../../src/runtime/store'
 import type { HelpMy, HelpTour, HelpTourStep, ShopHelpAdapter, ShopHelpPublicOptions } from '../../src/runtime/types'
 
@@ -58,7 +58,7 @@ export interface World {
 /** The whole help without a browser: pages are lists of anchors, the stage only remembers its card. */
 export function setup(changes: { adapter?: Partial<ShopHelpAdapter>, world?: Partial<World>, options?: Partial<ShopHelpPublicOptions>, env?: Partial<ShopHelpEnv>, my?: HelpMy | null } = {}) {
   const world: World = { path: '/', pages: {}, address: '/', session: memoryStorage(), ...changes.world }
-  const stage = { card: null as StageCard | null, show: vi.fn(async (card: StageCard) => { stage.card = card }), clear: vi.fn(() => { stage.card = null }) } satisfies Stage & { card: StageCard | null }
+  const stage = { card: null as StageCard | null, show: vi.fn(async (card: StageCard) => { stage.card = card; stage.line = null }), clear: vi.fn(() => { stage.card = null; stage.line = null }), line: null as StageWait | null, wait: vi.fn((line: StageWait) => { stage.card = null; stage.line = line }) } satisfies Stage & { card: StageCard | null, line: StageWait | null }
   const tour = makeTour([makeStep(1, 'a'), makeStep(2, 'b'), makeStep(3, 'c', '/cart')])
   const adapter = {
     load: vi.fn(async () => makeMy()),
@@ -75,8 +75,9 @@ export function setup(changes: { adapter?: Partial<ShopHelpAdapter>, world?: Par
     options: { ...OPTIONS, ...changes.options },
     my: shallowRef(changes.my ?? null),
     locale: () => locale.value,
-    navigate: vi.fn(),
+    navigate: vi.fn((address: string) => { world.path = address.split('?')[0]! }),
     path: () => world.path,
+    address: () => world.path,
     rewriteAddress: (rewrite) => { world.address = rewrite(world.address) },
     session: createStore(() => world.session),
     local: createStore(() => world.session),
@@ -86,6 +87,15 @@ export function setup(changes: { adapter?: Partial<ShopHelpAdapter>, world?: Par
   })
   help.setAdapter(adapter)
   return { help, adapter: adapter as unknown as MockAdapter, stage, world, locale, global: { provide: { [SHOP_HELP as symbol]: help } } }
+}
+
+/** Clicks inside the element of an anchor, as the page would see it. */
+export function click(anchor: string, init: MouseEventInit = {}) {
+  const element = document.body.appendChild(document.createElement('div'))
+  element.dataset.tour = anchor
+  const row = element.appendChild(document.createElement('button'))
+  row.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, cancelable: true, detail: 1, ...init }))
+  element.remove()
 }
 
 export const key = (name: string, target: EventTarget = window) => target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))

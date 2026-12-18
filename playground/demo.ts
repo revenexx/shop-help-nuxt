@@ -15,6 +15,8 @@ export const demo = {
   /** Load pages in full during a tour, as a host without client navigation does. */
   get fullLoads() { return read('fullLoads', false) },
   set fullLoads(value) { write('fullLoads', value) },
+  /** Make the detail page take three seconds. */
+  get slow() { return read('slow', false) },
   get entries() { return read<HelpProgressEntry[]>('entries', []) },
   get missing() { return read<string[]>('missing', []) },
   reset: () => Object.keys(localStorage).filter(key => key.startsWith('demo:') || key.startsWith('shop-help:')).forEach(key => localStorage.removeItem(key)),
@@ -66,6 +68,28 @@ function tours(lang: string): (HelpTour & { pages: string[], guests: boolean, dr
       steps: [
         step(1, 'search.input', null, { de: 'Suche', en: 'Search' }, { de: 'Name, Nummer oder Hersteller.', en: 'Name, number or manufacturer.' }, lang),
         step(2, 'home.offers', '/', { de: 'Angebote', en: 'Offers' }, { de: 'Was gerade günstig ist.', en: 'What is on offer.' }, lang),
+      ],
+    },
+    {
+      key: 'rows', pages: ['list'], guests: true, preview: false, start_path: '/list', duration_seconds: 30,
+      title: t({ de: 'Einen Kunden öffnen', en: 'Open a customer' }, lang), summary: t({ de: 'Zum Mitmachen', en: 'Hands on' }, lang),
+      steps: [
+        { ...step(1, 'list.rows', '/list', { de: 'Kunden', en: 'Customers' }, { de: 'Öffnen Sie einen.', en: 'Open one of them.' }, lang), advance: 'click' },
+        step(2, 'detail.title', null, { de: 'Der Kunde', en: 'The customer' }, { de: 'Alles auf einen Blick.', en: 'All at a glance.' }, lang),
+        step(3, 'detail.notes', null, { de: 'Notizen', en: 'Notes' }, { de: 'Für das nächste Gespräch.', en: 'For the next talk.' }, lang),
+      ],
+    },
+    {
+      key: 'last-click', pages: [], guests: true, preview: false, start_path: '/list', duration_seconds: null,
+      title: t({ de: 'Mit einem Klick fertig', en: 'Done with a click' }, lang), summary: '',
+      steps: [{ ...step(1, 'list.rows', null, { de: 'Kunden', en: 'Customers' }, { de: '', en: '' }, lang), advance: 'click' }],
+    },
+    {
+      key: 'far-down', pages: [], guests: true, preview: false, start_path: '/', duration_seconds: null,
+      title: t({ de: 'Weit unten', en: 'Far down' }, lang), summary: '',
+      steps: [
+        step(1, 'home.offers', null, { de: 'Angebote', en: 'Offers' }, { de: '', en: '' }, lang),
+        step(2, 'cart.checkout', '/cart', { de: 'Zur Kasse', en: 'Checkout' }, { de: '', en: '' }, lang),
       ],
     },
     {

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { PopoverDOM } from 'driver.js'
 import { findAnchor, waitFor } from '../../src/runtime/anchors'
 import { LABELS } from '../../src/runtime/labels'
-import { fillCard, type StageCard } from '../../src/runtime/stage'
+import { createDriverStage, fillCard, inWindow, type StageCard } from '../../src/runtime/stage'
 
 describe('finding the element', () => {
   it('takes the visible one of several', () => {
@@ -35,7 +35,7 @@ describe('the card', () => {
   }
   const card = (changes: Partial<StageCard> = {}): StageCard => ({
     element: () => null, title: '<b>T</b>', body: 'x <i>y</i>\n\n- a', placement: 'auto', progress: 'Step 1 of 2', labels: LABELS.en,
-    first: true, last: false, next: vi.fn(), previous: vi.fn(), skip: vi.fn(), lost: vi.fn(), ...changes,
+    click: false, first: true, last: false, next: vi.fn(), previous: vi.fn(), skip: vi.fn(), lost: vi.fn(), ...changes,
   })
 
   it('writes texts as text and names itself with step and title', () => {
@@ -55,5 +55,38 @@ describe('the card', () => {
     fillCard(parts, card({ last: true }))
     expect(parts.nextButton.textContent).toBe('Done')
     expect(parts.footer.querySelector('[data-shop-help="skip"]')).toBeNull()
+  })
+
+  it('asks to use the marked place and can always be ended', () => {
+    const parts = dom()
+    fillCard(parts, card({ click: true, last: true, body: '' }))
+    expect(parts.description.textContent).toBe(LABELS.en.useMarked)
+    expect(parts.footer.querySelector('[data-shop-help="skip"]')).not.toBeNull()
+  })
+})
+
+describe('waiting', () => {
+  it('says so in a line with the way back and out, until it is cleared', () => {
+    const stage = createDriverStage()
+    const [back, stop] = [vi.fn(), vi.fn()]
+    stage.wait({ text: 'Waiting <b>', progress: 'Step 1 of 2', back: { label: 'Back', act: back }, stop: { label: 'End', act: stop } })
+    stage.wait({ text: 'Waiting <b>', progress: 'Step 1 of 2', back: { label: 'Back', act: back }, stop: { label: 'End', act: stop } })
+    const lines = document.querySelectorAll('[data-shop-help-wait]')
+    expect(lines).toHaveLength(1)
+    expect(lines[0]!.querySelector('[role="status"]')!.textContent).toBe('Step 1 of 2 Waiting <b>')
+    const buttons = lines[0]!.querySelectorAll('button')
+    buttons[0]!.click()
+    buttons[1]!.click()
+    expect([back.mock.calls.length, stop.mock.calls.length]).toEqual([1, 1])
+    stage.clear()
+    expect(document.querySelector('[data-shop-help-wait]')).toBeNull()
+  })
+
+  it('knows whether an element is in the window', () => {
+    expect(inWindow({ top: 10, bottom: 50 }, 100)).toBe(true)
+    expect(inWindow({ top: -10, bottom: 50 }, 100)).toBe(false)
+    expect(inWindow({ top: 90, bottom: 120 }, 100)).toBe(false)
+    expect(inWindow({ top: -50, bottom: 300 }, 100)).toBe(true)
+    expect(inWindow({ top: 80, bottom: 300 }, 100)).toBe(false)
   })
 })

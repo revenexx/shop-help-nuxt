@@ -4,7 +4,7 @@ import { createDemoAdapter } from '../demo'
 export default defineNuxtPlugin((nuxtApp) => {
   const router = useRouter()
   const lang = useState('lang', () => 'en')
-  const pages: Record<string, string> = { '/': 'home', '/quick-order': 'quick-order' }
+  const pages: Record<string, string> = { '/': 'home', '/quick-order': 'quick-order', '/list': 'list' }
   provideShopHelp(nuxtApp, createDemoAdapter({
     lang: () => lang.value,
     page: () => pages[router.currentRoute.value.path] ?? null,

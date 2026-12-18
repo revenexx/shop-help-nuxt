@@ -104,6 +104,11 @@ export interface HelpTourStep {
   title: string
   body: string
   placement: HelpPlacement
+  /**
+   * `next` (also when missing): the person reads and goes on. `click`: the
+   * person uses the marked place itself, and the tour follows.
+   */
+  advance?: 'next' | 'click'
 }
 
 /** `GET /help/my/tours/{key}`. */
@@ -259,6 +264,10 @@ export interface ShopHelpLabels {
   previous: string
   done: string
   skip: string
+  /** Shown in the card of a `click` step. Links, buttons and rows alike. */
+  useMarked: string
+  /** Shown while the next step is awaited. */
+  tourWaiting: string
   preview: string
   progressOf: string
   itemDone: string

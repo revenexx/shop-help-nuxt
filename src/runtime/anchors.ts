@@ -16,14 +16,15 @@ export function findAnchor(anchor: string, visible: (element: Element) => boolea
   return null
 }
 
-/** Asks again and again until `check` answers, the time is up or the signal aborts. */
-export async function waitFor<T>(check: () => T | null | undefined | false, timeoutMs: number, signal?: AbortSignal): Promise<T | null> {
-  const end = Date.now() + timeoutMs
+/** Asks again and again until `check` answers, the time is up (milliseconds, or a question) or the signal aborts. */
+export async function waitFor<T>(check: () => T | null | undefined | false, limit: number | (() => boolean), signal?: AbortSignal): Promise<T | null> {
+  const end = Date.now() + (typeof limit === 'number' ? limit : 0)
+  const expired = typeof limit === 'number' ? () => Date.now() >= end : limit
   for (;;) {
     if (signal?.aborted) return null
     const answer = check()
     if (answer) return answer
-    if (Date.now() >= end) return null
+    if (expired()) return null
     await new Promise(resolve => setTimeout(resolve, 60))
   }
 }

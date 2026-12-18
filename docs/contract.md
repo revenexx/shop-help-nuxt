@@ -45,13 +45,14 @@ person does. `start_path` may be null.
 {
   "key": "quick-order", "title": "Order quickly", "summary": "", "start_path": "/quick-order",
   "duration_seconds": 45, "preview": false,
-  "steps": [{ "id": "1", "position": 1, "anchor": "quick-order.sku", "path": "/quick-order", "title": "Article number", "body": "Enter it here.", "placement": "auto" }]
+  "steps": [{ "id": "1", "position": 1, "anchor": "quick-order.sku", "path": "/quick-order", "title": "Article number", "body": "Enter it here.", "placement": "auto", "advance": "next" }]
 }
 ```
 
 `body` is plain text: blank lines separate paragraphs, lines that start with `- ` are list items. It
 is rendered through text nodes, so markup in it shows as written. `placement` is `auto`, `top`,
-`bottom`, `left` or `right`; where there is no room, another side is used.
+`bottom`, `left` or `right`; where there is no room, another side is used. `advance` is `next`, also when
+it is missing, or `click`: the person uses the marked place itself, see [tours](tours.md).
 
 ## `progress` takes `HelpProgressEntry`
 

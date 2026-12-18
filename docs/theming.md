@@ -28,9 +28,11 @@ Set custom properties on `:root`. The defaults have no specificity, so yours win
 For a dark theme, set the colours where the theme switches.
 
 Every element has a `shop-help*` class: `.shop-help__*` for the panel, `.shop-help-checklist__*`,
-`.shop-help-welcome__*`, and `.shop-help-step` for the tour card (a `.driver-popover`). For tests use
+`.shop-help-welcome__*`, `.shop-help-step` for the tour card (a `.driver-popover`) and `.shop-help-wait` for the line while a
+tour waits. For tests use
 the data attributes: `data-shop-help-toggle`, `data-shop-help-section`, `data-start-tour`,
-`data-article`, `data-shop-help-checklist`, `data-item`, `data-shop-help-welcome`, and
+`data-article`, `data-shop-help-checklist`, `data-item`, `data-shop-help-welcome`,
+`data-shop-help-wait`, and
 `data-shop-help="next | previous | skip"` in the card.
 
 A sticky header can hide an element that was scrolled to. Give the anchors room:

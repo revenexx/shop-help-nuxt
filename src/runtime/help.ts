@@ -21,6 +21,8 @@ export interface ShopHelpEnv {
   navigate: (path: string) => unknown
   /** The path on screen, without the base of the app. */
   path: () => string
+  /** The same with query and hash. */
+  address: () => string
   /** Rewrites the address bar without loading the page. */
   rewriteAddress: (rewrite: (address: string) => string) => unknown
   session?: HelpStore
@@ -185,6 +187,8 @@ export function createShopHelp(env: ShopHelpEnv) {
     navigate,
     isCurrentPath: path => adapter.value?.isCurrentPath?.(path) ?? samePath(env.path(), path),
     here: env.path,
+    address: env.address,
+    revisit: address => env.navigate(address),
     anchorTimeout: options.anchorTimeout,
     ...(env.find ? { find: env.find } : {}),
     onStarted: (key, step, how) => void record(key, 'started', step, how),

@@ -32,7 +32,7 @@
 :is(.shop-help, .shop-help-checklist, .shop-help-welcome) :is(h2, h3, p, ul) { margin: 0; padding: 0; }
 :is(.shop-help, .shop-help-checklist, .shop-help-welcome) ul { list-style: none; }
 :is(.shop-help, .shop-help-checklist, .shop-help-welcome) :is(button, input, textarea) { font: inherit; color: inherit; }
-:is(.shop-help, .shop-help-checklist, .shop-help-welcome, .shop-help-step) :is(button, a, input, textarea):focus-visible { outline: var(--shop-help-focus); outline-offset: 2px; }
+:is(.shop-help, .shop-help-checklist, .shop-help-welcome, .shop-help-step, .shop-help-wait) :is(button, a, input, textarea):focus-visible { outline: var(--shop-help-focus); outline-offset: 2px; }
 
 /* Button and panel */
 .shop-help { position: fixed; right: var(--shop-help-offset-x); bottom: var(--shop-help-offset-y); z-index: var(--shop-help-z-index); display: flex; flex-direction: column; align-items: flex-end; gap: 0.75rem; pointer-events: none; }
@@ -124,6 +124,10 @@ li:last-child > .shop-help__row { border-bottom-color: transparent; }
 .shop-help-step .driver-popover-next-btn,
 .shop-help-step .driver-popover-next-btn:is(:hover, :focus-visible) { background: var(--shop-help-accent); color: var(--shop-help-accent-fg); }
 .shop-help-step__skip { min-height: 2.5rem; padding: 0.25rem 0; background: none; border: 0; color: var(--shop-help-muted); font: inherit; font-size: 0.875rem; text-decoration: underline; cursor: pointer; }
+.shop-help-step .shop-help-step__hint { font-weight: 600; color: var(--shop-help-accent); }
+.shop-help-wait { position: fixed; left: 50%; bottom: calc(var(--shop-help-offset-y) + var(--shop-help-button-size) + 0.75rem); z-index: var(--shop-help-tour-z-index); transform: translateX(-50%); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; width: max-content; max-width: min(34rem, calc(100vw - 1.5rem)); padding: 0.75rem 1rem; background: var(--shop-help-bg); color: var(--shop-help-fg); border: 1px solid var(--shop-help-border); border-radius: var(--shop-help-radius); box-shadow: var(--shop-help-shadow); font-family: var(--shop-help-font); font-size: 0.9375rem; line-height: 1.45; }
+.shop-help-wait > div { flex: 1 1 14rem; }
+.shop-help-wait button { min-height: 2.5rem; padding: 0.25rem 0; background: none; border: 0; color: var(--shop-help-accent); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .shop-help-step .driver-popover-arrow-side-left { border-left-color: var(--shop-help-bg); }
 .shop-help-step .driver-popover-arrow-side-right { border-right-color: var(--shop-help-bg); }
 .shop-help-step .driver-popover-arrow-side-top { border-top-color: var(--shop-help-bg); }
