@@ -1,5 +1,11 @@
 # @revenexx/shop-help-nuxt
 
+## 0.1.2
+
+### Patch Changes
+
+- 7decc13: Buttons and fields the host puts into a slot, such as its own request form, keep the host's text colour. Until now a filled button in there showed dark text.
+
 ## 0.1.1
 
 ### Patch Changes
