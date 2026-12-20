@@ -1,5 +1,11 @@
 # @revenexx/shop-help-nuxt
 
+## 0.1.1
+
+### Patch Changes
+
+- 7ac971c: The page stays readable around a tour step and behind the welcome: `--shop-help-overlay-opacity` is 0.4 instead of 0.6.
+
 ## 0.1.0
 
 ### Minor Changes

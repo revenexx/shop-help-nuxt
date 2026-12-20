@@ -1,6 +1,6 @@
 {
   "name": "@revenexx/shop-help-nuxt",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "In-page help for B2B shops built with Nuxt: a help panel with search, guided tours across pages, a start checklist and a welcome dialog. Brings no backend of its own, the host passes an adapter.",
   "keywords": [
     "nuxt",
