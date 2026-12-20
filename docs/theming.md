@@ -23,7 +23,7 @@ Set custom properties on `:root`. The defaults have no specificity, so yours win
 | `--shop-help-tour-z-index` | `10000` | tour and welcome dialog |
 | `--shop-help-offset-x`, `--shop-help-offset-y` | `1.25rem`, `0.75rem` on phones | distance to the corner |
 | `--shop-help-button-size`, `--shop-help-panel-width` | `3.25rem`, `23.5rem` | sizes |
-| `--shop-help-overlay`, `--shop-help-overlay-opacity` | `#0b1420`, `0.6` | what lies over the page |
+| `--shop-help-overlay`, `--shop-help-overlay-opacity` | `#0b1420`, `0.4` | what lies over the page |
 
 For a dark theme, set the colours where the theme switches.
 
