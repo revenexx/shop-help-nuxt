@@ -31,7 +31,8 @@
 .shop-help-welcome__dialog { box-sizing: border-box; }
 :is(.shop-help, .shop-help-checklist, .shop-help-welcome) :is(h2, h3, p, ul) { margin: 0; padding: 0; }
 :is(.shop-help, .shop-help-checklist, .shop-help-welcome) ul { list-style: none; }
-:is(.shop-help, .shop-help-checklist, .shop-help-welcome) :is(button, input, textarea) { font: inherit; color: inherit; }
+/* Only the module's own controls: what the host puts into a slot keeps the host's look. */
+:is(.shop-help, .shop-help-checklist, .shop-help-welcome) :is(button, input, textarea)[class*='shop-help'] { font: inherit; color: inherit; }
 :is(.shop-help, .shop-help-checklist, .shop-help-welcome, .shop-help-step, .shop-help-wait) :is(button, a, input, textarea):focus-visible { outline: var(--shop-help-focus); outline-offset: 2px; }
 
 /* Button and panel */

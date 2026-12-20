@@ -63,6 +63,19 @@ it('renders on the server without the help getting in the way', async () => {
   expect(html).not.toContain('data-shop-help')
 })
 
+it('leaves the colour of what the host puts into a slot alone', async () => {
+  const page = await open('/', { signedIn: true, entries: SEEN })
+  await page.locator('[data-shop-help-toggle]').click()
+  // A host's utility classes live in a layer, so any rule of the module would win over them.
+  expect(await page.locator('.shop-help__panel').evaluate((panel) => {
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = '@layer host { .host-button { color: rgb(255, 255, 255) } }'
+    const button = panel.appendChild(document.createElement('button'))
+    button.className = 'host-button'
+    return getComputedStyle(button).color
+  })).toBe('rgb(255, 255, 255)')
+})
+
 describe.each([['client navigation', false], ['full page loads', true]])('a tour over several pages with %s', (_name, fullLoads) => {
   it('runs from the link, skips the missing step and completes', async () => {
     const page = await open('/?keep=1&tour=quick-order#here', { signedIn: true, fullLoads, entries: SEEN })
